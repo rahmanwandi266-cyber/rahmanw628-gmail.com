@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Valentine 💖</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  height:100vh;
+  font-family:'Poppins',sans-serif;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#000;
+}
+.background {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:center/cover no-repeat;
+  filter:blur(8px) brightness(0.6);
+  z-index:-3;
+  transform: translateZ(0);
+  transition: transform 0.5s ease;
+}
+.overlay {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:linear-gradient(180deg, rgba(255,150,158,0.4), rgba(161,140,209,0.4));
+  z-index:-2;
+}
+.shimmer {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+  animation: shimmerMove 6s linear infinite;
+  z-index:-1;
+}
+@keyframes shimmerMove{0%{transform:translateX(-100%);} 100%{transform:translateX(100%);}}
+.card {
+  background: rgba(255,255,255,0.85);
+  padding: 30px 40px;
+  border-radius: 20px;
+  max-width:600px;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  position:relative;
+}
+.emoji { font-size:60px; margin-bottom:15px; animation: heartbeat 1.8s infinite; }
+@keyframes heartbeat{0%,100%{transform:scale(1)} 50%{transform:scale(1.15)}}
+h2 { font-family:'Playfair Display',serif; font-size:28px; color:#4a1c2f; margin-bottom:20px; line-height:1.4; }
+.buttons{position:relative;height:70px;margin-bottom:15px;}
+button { position:absolute; padding:12px 30px; border-radius:40px; border:none; font-size:15px; cursor:pointer; transition:0.25s ease; }
+#yes{left:10%;background:linear-gradient(135deg,#ff4d6d,#ff758f);color:white;box-shadow:0 10px 25px rgba(255,77,109,0.5);}
+#yes:hover{transform:translateY(-3px);}
+#no{left:55%;background:white;color:#777;}
+.hint{font-size:13px;color:#fff;font-style:italic;transition:0.6s ease;}
+.letter{text-align:left;font-size:16px;line-height:1.8;min-height:220px;margin-top:15px;color:#fff;text-shadow:1px 1px 4px rgba(0,0,0,0.6);white-space:pre-line;}
+.line{opacity:0;display:block;margin-bottom:12px;}
+.line.highlight{color:#ff4d6d;font-weight:bold;font-size:18px;}
+.heart{position:absolute;bottom:-20px;pointer-events:none;animation: floatUp linear forwards;}
+@keyframes floatUp{from{transform:translateY(0);opacity:1;} to{transform:translateY(-120vh);opacity:0);}
+</style>
+</head>
+<body>
+
+<div class="background" id="bg"></div>
+<div class="overlay"></div>
+<div class="shimmer"></div>
+
+<div class="card">
+  <div class="emoji">💖</div>
+  <h2>Ardiani,<br>will you be my Valentine?</h2>
+  <div class="buttons">
+    <button id="yes">Yes 💍</button>
+    <button id="no">No 🙈</button>
+  </div>
+  <div class="hint">Our story deserves another beautiful chapter ✨</div>
+  <div class="letter" id="letter"></div>
+</div>
+
+<script>
+// ==== KONFIGURASI FOTO GITHUB ====
+const githubUsername = "AmpunOm"; // ganti username GitHub-mu
+const githubRepo = "valentine";   // ganti repository
+const githubFile = "ardiani.jpg"; // nama file foto
+const bg = document.getElementById("bg");
+// Set background otomatis
+bg.style.backgroundImage = `url('https://raw.githubusercontent.com/${githubUsername}/${githubRepo}/main/${githubFile}')`;
+
+// ==== PESAN ====
+const messageLines = [
+  "Aku tidak tahu sejak kapan cinta kita berubah bentuk. 🌙",
+  "Dulu semuanya ringan. Kita tertawa tanpa takut kehilangan. 🌸",
+  "Sekarang semuanya terasa lebih dewasa. 🌫️",
+  "Lebih sunyi. Lebih berarti. 🤍",
+  "Kita pernah saling melukai. 💔",
+  "Pernah diam terlalu lama. 🌧️",
+  "Pernah hampir menyerah. 🥀",
+  "Tapi di setiap malam yang membuatku lelah, 🌌",
+  "namamu tetap yang ingin aku peluk. 🫂",
+  "Aku mencintaimu bukan karena semuanya selalu baik. 🌹",
+  "Tapi karena bahkan saat hampir runtuh, 🌪️",
+  "aku masih takut kehilangan kamu lebih dari apa pun. 🥺",
+  "Kalau dunia kembali menguji kita, 🌍",
+  "aku tetap ingin memilihmu. 💍",
+  "Yang paling membuatku takut bukan kehilangan dunia… tapi kehilangan kamu. 💖",
+  "Kalau kamu lelah… bilang ya. 🤍",
+  "Bukan untuk berakhir, 🌿",
+  "tapi supaya aku bisa belajar mencintaimu lagi dengan cara yang lebih baik. ✨"
+];
+
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+const letter = document.getElementById("letter");
+
+// tombol No bergerak
+noBtn.addEventListener("mouseenter",()=>{
+  const maxX = 300;
+  const maxY = 50;
+  noBtn.style.left = Math.random()*maxX+"px";
+  noBtn.style.top = Math.random()*maxY+"px";
+});
+
+// tombol Yes klik
+yesBtn.addEventListener("click",()=>{
+  confetti({particleCount:300,spread:140,origin:{y:0.6}});
+  document.querySelector(".buttons").style.opacity="0";
+  document.querySelector(".hint").style.opacity="0";
+  document.querySelector("h2").innerHTML="For My Ardiani 💕";
+  document.querySelector(".emoji").innerHTML="💍❤️";
+
+  typewriterLines(messageLines, letter, 50);
+
+  // parallax background
+  document.addEventListener("mousemove",(e)=>{
+    const x = (e.clientX/window.innerWidth - 0.5)*20;
+    const y = (e.clientY/window.innerHeight - 0.5)*20;
+    bg.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+  });
+});
+
+// Typewriter per huruf
+function typewriterLines(lines, container, speed){
+  let lineIndex=0;
+  let charIndex=0;
+  function typeChar(){
+    if(lineIndex>=lines.length) return;
+    if(!container.children[lineIndex]){
+      const span=document.createElement("span");
+      span.className="line";
+      if(lines[lineIndex].includes("💖")) span.classList.add("highlight");
+      container.appendChild(span);
+    }
+    const currentLine = container.children[lineIndex];
+    currentLine.textContent += lines[lineIndex].charAt(charIndex);
+    charIndex++;
+    if(charIndex>=lines[lineIndex].length){
+      charIndex=0;
+      lineIndex++;
+      setTimeout(typeChar, 400);
+    } else {
+      setTimeout(typeChar, speed);
+    }
+  }
+  typeChar();
+}
+
+// Hearts floating
+function createHeart(){
+  const heart=document.createElement('div');
+  heart.className='heart';
+  heart.innerHTML=Math.random()>0.5?'❤️':'💗';
+  heart.style.left=Math.random()*100+'vw';
+  heart.style.fontSize=Math.random()*20+14+'px';
+  heart.style.animationDuration=Math.random()*3+4+'s';
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),7000);
+}
+setInterval(createHeart,400);
+</script>
+
+</body>
+</html>
